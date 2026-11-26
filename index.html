@@ -13597,6 +13597,8 @@ window.debugTeamScheduleDate = async function(dateStr){
               '<input id="rbcP4MAge" placeholder="나이" style="padding:8px;border-radius:8px;border:1px solid #cbd5e1;width:70px;"></div>' +
             '<div><label style="font-size:12px;color:#64748b;display:block;">날짜</label>' +
               '<input id="rbcP4MDate" type="date" style="padding:8px;border-radius:8px;border:1px solid #cbd5e1;"></div>' +
+            '<div style="flex:1;min-width:220px;"><label style="font-size:12px;color:#64748b;display:block;">비고 (평가)</label>' +
+              '<input id="rbcP4MNote" placeholder="그 사람에 대한 평가/메모" style="padding:8px;border-radius:8px;border:1px solid #cbd5e1;width:100%;box-sizing:border-box;"></div>' +
             '<button type="button" onclick="rbcAddPartTimeManual()" style="padding:9px 16px;background:#2563eb;color:#fff;border:0;border-radius:8px;font-weight:900;cursor:pointer;">등록</button>' +
           '</div>' +
           '<div id="rbcP4ManualMsg" style="margin-top:8px;font-size:13px;color:#16a34a;"></div>' +
@@ -13618,6 +13620,8 @@ window.debugTeamScheduleDate = async function(dateStr){
               '<input id="rbcP4EAge" style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e1;margin-top:4px;"></label>' +
             '<label style="display:block;margin-bottom:14px;font-size:13px;color:#64748b;">날짜<br>' +
               '<input id="rbcP4EDate" type="date" style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e1;margin-top:4px;"></label>' +
+            '<label style="display:block;margin-bottom:14px;font-size:13px;color:#64748b;">비고 (평가)<br>' +
+              '<textarea id="rbcP4ENote" rows="4" placeholder="그 사람에 대한 평가/메모" style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e1;margin-top:4px;box-sizing:border-box;font-family:inherit;"></textarea></label>' +
             '<div style="display:flex;gap:8px;justify-content:flex-end;">' +
               '<button type="button" onclick="rbcCancelPartTimeEdit()" style="padding:9px 16px;background:#e5e7eb;border:0;border-radius:8px;font-weight:800;cursor:pointer;">취소</button>' +
               '<button type="button" onclick="rbcSavePartTimeEdit()" style="padding:9px 16px;background:#2563eb;color:#fff;border:0;border-radius:8px;font-weight:900;cursor:pointer;">저장</button>' +
@@ -13654,6 +13658,7 @@ window.debugTeamScheduleDate = async function(dateStr){
       document.getElementById('rbcP4EPhone').value=d.phone||'';
       document.getElementById('rbcP4EAge').value=d.age||'';
       document.getElementById('rbcP4EDate').value=d.workDate||'';
+      document.getElementById('rbcP4ENote').value=d.note||'';
       var overlay=document.getElementById('rbcP4EditOverlay');
       overlay.style.display='flex';
     }catch(e){
@@ -13672,6 +13677,7 @@ window.debugTeamScheduleDate = async function(dateStr){
     var phone=document.getElementById('rbcP4EPhone').value.trim();
     var age=document.getElementById('rbcP4EAge').value.trim();
     var workDate=document.getElementById('rbcP4EDate').value.trim();
+    var note=document.getElementById('rbcP4ENote').value.trim();
 
     if(!name){alert('알바이름을 입력해주세요.');return;}
     if(!phone){alert('전화번호를 입력해주세요.');return;}
@@ -13680,7 +13686,7 @@ window.debugTeamScheduleDate = async function(dateStr){
 
     try{
       await db.collection('partTimeStaff').doc(id).update({
-        region:region, name:name, phone:phone, age:age, workDate:workDate,
+        region:region, name:name, phone:phone, age:age, workDate:workDate, note:note,
         editedAt:firebase.firestore.FieldValue.serverTimestamp(),
         editedAtText:new Date().toISOString()
       });
@@ -13697,6 +13703,7 @@ window.debugTeamScheduleDate = async function(dateStr){
     var phone=document.getElementById('rbcP4MPhone').value.trim();
     var age=document.getElementById('rbcP4MAge').value.trim();
     var workDate=document.getElementById('rbcP4MDate').value.trim();
+    var note=document.getElementById('rbcP4MNote').value.trim();
     var msg=document.getElementById('rbcP4ManualMsg');
 
     if(!name){alert('알바이름을 입력해주세요.');return;}
@@ -13711,6 +13718,7 @@ window.debugTeamScheduleDate = async function(dateStr){
         phone:phone,
         age:age,
         workDate:workDate,
+        note:note,
         submittedBy:(sessionStorage.getItem('ravebicAdminStaffName')||'관리자')+'(관리자 직접입력)',
         submittedAt:firebase.firestore.FieldValue.serverTimestamp(),
         submittedAtText:new Date().toISOString()
@@ -13720,6 +13728,7 @@ window.debugTeamScheduleDate = async function(dateStr){
       document.getElementById('rbcP4MPhone').value='';
       document.getElementById('rbcP4MAge').value='';
       document.getElementById('rbcP4MDate').value='';
+      document.getElementById('rbcP4MNote').value='';
       window.rbcLoadPartTimeStaffPage();
     }catch(e){
       alert('등록 실패:\n\n'+(e.message||e));
@@ -13740,7 +13749,7 @@ window.debugTeamScheduleDate = async function(dateStr){
         tabs.appendChild(b);
       }
       // 페이지3 탭이 나중에 추가되는 경우가 있어서, 매번 페이지4를 맨 뒤로 재배치합니다.
-      /* 순서는 RAVEBIC_TAB_ORDER_V1 이 정함 */
+      if(tabs.lastElementChild !== b) tabs.appendChild(b);
     }
 
     var bottom=document.getElementById('rbcBottomPageTabs');
@@ -13766,7 +13775,7 @@ window.debugTeamScheduleDate = async function(dateStr){
         b3.onclick=function(){ window.__rbcCurrentPage=4; window.showRbcPage(4,{manual:true}); };
         inflow.appendChild(b3);
       }
-      /* 순서는 RAVEBIC_TAB_ORDER_V1 이 정함 */
+      if(inflow.lastElementChild !== b3) inflow.appendChild(b3);
       b3.classList.toggle('active', (window.__rbcCurrentPage||1)===4);
     }
   }
@@ -13799,7 +13808,8 @@ window.debugTeamScheduleDate = async function(dateStr){
           workDate:d.workDate||'',
           submittedBy:d.submittedBy||'',
           submittedAtText:d.submittedAtText||'',
-          result:d.result||''
+          result:d.result||'',
+          note:d.note||''
         });
       });
       rows.sort(function(a,b){return String(b.submittedAtText).localeCompare(String(a.submittedAtText));});
@@ -13828,7 +13838,7 @@ window.debugTeamScheduleDate = async function(dateStr){
           return String(b.submittedAtText).localeCompare(String(a.submittedAtText));
         });
         html += '<h3 style="margin:16px 0 4px;">'+esc(region)+' ('+list.length+'명)</h3>';
-        html += '<div class="p4-table-wrap"><table><thead><tr><th>날짜</th><th>알바이름</th><th>전화번호</th><th>나이</th><th>등록한 직원</th><th>등록일시</th><th>결과</th><th>관리</th></tr></thead><tbody>';
+        html += '<div class="p4-table-wrap"><table><thead><tr><th>날짜</th><th>알바이름</th><th>전화번호</th><th>나이</th><th>등록한 직원</th><th>등록일시</th><th>비고(평가)</th><th>결과</th><th>관리</th></tr></thead><tbody>';
         list.forEach(function(r){
           var t = r.submittedAtText ? new Date(r.submittedAtText).toLocaleString() : '-';
           var phoneDigits = String(r.phone||'').replace(/[^\d+]/g,'');
@@ -13843,7 +13853,7 @@ window.debugTeamScheduleDate = async function(dateStr){
             '<button type="button" class="p4-result-btn x'+(r.result==='X'?' active':'')+'" onclick="rbcSetPartTimeResult(\''+esc(r.id)+'\',\'X\')">X</button>';
           var editBtn = '<button type="button" onclick="rbcEditPartTimeStart(\''+esc(r.id)+'\')" style="border:0;background:#f59e0b;color:#fff;border-radius:8px;padding:5px 10px;font-weight:900;cursor:pointer;font-size:13px;">수정</button>';
           var rowClass = r.result==='X' ? ' class="p4-result-x"' : '';
-          html += '<tr'+rowClass+' id="p4row_'+esc(r.id)+'"><td>'+esc(r.workDate||'-')+'</td><td>'+esc(r.name)+'</td><td>'+phoneCell+'</td><td>'+esc(r.age)+'</td><td>'+esc(r.submittedBy)+'</td><td>'+esc(t)+'</td><td>'+resultCell+'</td><td>'+editBtn+'</td></tr>';
+          html += '<tr'+rowClass+' id="p4row_'+esc(r.id)+'"><td>'+esc(r.workDate||'-')+'</td><td>'+esc(r.name)+'</td><td>'+phoneCell+'</td><td>'+esc(r.age)+'</td><td>'+esc(r.submittedBy)+'</td><td>'+esc(t)+'</td><td style="min-width:140px;white-space:pre-wrap;">'+esc(r.note||'-')+'</td><td>'+resultCell+'</td><td>'+editBtn+'</td></tr>';
         });
         html += '</tbody></table></div>';
       });
@@ -13995,7 +14005,7 @@ window.debugTeamScheduleDate = async function(dateStr){
         b.onclick=function(){ window.showRbcPage(5,{manual:true}); };
         tabs.appendChild(b);
       }
-      /* 순서는 RAVEBIC_TAB_ORDER_V1 이 정함 */
+      if(tabs.lastElementChild !== b) tabs.appendChild(b);
     }
 
     var inflow=document.getElementById('rbcInFlowBottomNav');
@@ -14009,7 +14019,7 @@ window.debugTeamScheduleDate = async function(dateStr){
         b3.onclick=function(){ window.__rbcCurrentPage=5; window.showRbcPage(5,{manual:true}); };
         inflow.appendChild(b3);
       }
-      /* 순서는 RAVEBIC_TAB_ORDER_V1 이 정함 */
+      if(inflow.lastElementChild !== b3) inflow.appendChild(b3);
       b3.classList.toggle('active', (window.__rbcCurrentPage||1)===5);
     }
   }
@@ -14084,78 +14094,3 @@ window.debugTeamScheduleDate = async function(dateStr){
   setInterval(hideBoxes, 2500);
 })();
 </script>
-
-
-<!-- RAVEBIC_CARD_TAB_V1 -->
-<script>
-(function(){
-  function addCardTab(){
-    var tabs=document.getElementById('rbcPageTabs');
-    if(!tabs || document.getElementById('rbcCardBtn')) return;
-    var b=document.createElement('button');
-    b.id='rbcCardBtn';
-    b.type='button';
-    b.className='rbc-page-tab';
-    b.textContent='카드·차량일지';
-    b.onclick=function(){ window.open('card.html','_blank'); };
-    tabs.appendChild(b);
-  }
-  setTimeout(addCardTab, 1000);
-  setInterval(addCardTab, 3000);
-})();
-</script>
-<!-- /RAVEBIC_CARD_TAB_V1 -->
-
-<!-- RAVEBIC_TAB_ORDER_V1 : 탭 이름을 1. 2. 3. … 번호로 통일하고 순서를 고정 -->
-<script>
-(function(){
-  var ORDER=[
-    ['rbcPage1Btn',1,'제출관리'],
-    ['rbcPage2Btn',2,'분석/직원관리'],
-    ['rbcPage3Btn',3,'가까운 점포검색'],
-    ['rbcPage4Btn',4,'알바관리'],
-    ['rbcPage5Btn',5,'점포수관리'],
-    ['rbcCardBtn',6,'카드·차량일지']
-  ];
-  var NAME={}; ORDER.forEach(function(o){ NAME[o[1]]=o[2]; });
-  function setText(el,t){ if(el && el.textContent!==t) el.textContent=t; }
-  function sortInto(box, list){
-    var cur=Array.prototype.filter.call(box.children,function(c){ return list.indexOf(c)>=0; });
-    for(var i=0;i<list.length;i++){ if(cur[i]!==list[i]){ list.forEach(function(b){ box.appendChild(b); }); return; } }
-  }
-  function tidy(){
-    var tabs=document.getElementById('rbcPageTabs');
-    if(tabs){
-      var list=[];
-      ORDER.forEach(function(o){
-        var b=document.getElementById(o[0]);
-        if(!b) return;
-        setText(b, o[1]+'. '+o[2]);
-        list.push(b);
-      });
-      sortInto(tabs, list);
-    }
-    var bar=document.getElementById('rbcInFlowBottomNav');
-    if(bar){
-      var bl=[];
-      for(var n=1;n<=6;n++){
-        var x=bar.querySelector('[data-page="'+n+'"]');
-        if(x){ setText(x, '▲ '+n+'. '+NAME[n]); bl.push(x); }
-      }
-      sortInto(bar, bl);
-    }
-    var bottom=document.getElementById('rbcBottomPageTabs');
-    if(bottom){
-      Array.prototype.forEach.call(bottom.querySelectorAll('.rbc-page-tab'),function(b){
-        var t=b.textContent;
-        ORDER.forEach(function(o){ if(t.indexOf(o[2])>=0) setText(b, o[1]+'. '+o[2]); });
-      });
-    }
-  }
-  document.addEventListener('DOMContentLoaded', tidy);
-  setTimeout(tidy, 300);
-  setTimeout(tidy, 1200);
-  setInterval(tidy, 700);
-})();
-</script>
-<!-- /RAVEBIC_TAB_ORDER_V1 -->
