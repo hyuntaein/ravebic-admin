@@ -1274,7 +1274,8 @@ stores.forEach((store,idx)=>{
    (r.files||[]).forEach(f=>{
       mergedFiles.push({
          rowId:r.id,
-         file:f
+         file:f,
+         date:(String(r.workDateText||r.inspectionDateText||'').slice(0,10)) || (function(){try{var d=dtOf(r);var p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}catch(e){return '';}})()
       });
    });
  });
@@ -3781,25 +3782,30 @@ function showMergedFiles(idx){
  ">
  `;
 
+ // 날짜별 폴더로 묶기 (최신 날짜가 위로)
+ const groupsByDate = {};
+ const dateOrder = [];
  files.forEach((x,i)=>{
+   const dk = x.date || '날짜 미상';
+   if(!groupsByDate[dk]){ groupsByDate[dk]=[]; dateOrder.push(dk); }
+   groupsByDate[dk].push({x:x,i:i});
+ });
+ dateOrder.sort((a,b)=> a==='날짜 미상' ? 1 : b==='날짜 미상' ? -1 : (a<b?1:a>b?-1:0));
 
-   const fName = (x.file && x.file.name) ? String(x.file.name) : ('첨부 ' + (i+1));
-   const fNameEsc = fName.replace(/</g,'&lt;').replace(/>/g,'&gt;');
-
-   html += `
-   <div style="
-      margin:8px 0;
-      padding:8px;
-      border-bottom:1px solid #ddd;
-   ">
-      <a
-        href="${x.file.url}"
-        target="_blank"
-        style="font-weight:bold;color:#2563eb">
+ dateOrder.forEach(dk=>{
+   html += `<div style="margin:14px 0 4px;padding:6px 10px;background:#eef4ff;border-radius:10px;font-weight:900;color:#123f7a;">📁 ${dk} (${groupsByDate[dk].length}개)</div>`;
+   groupsByDate[dk].forEach(o=>{
+     const x=o.x, i=o.i;
+     const fName = (x.file && x.file.name) ? String(x.file.name) : ('첨부 ' + (i+1));
+     const fNameEsc = fName.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+     html += `
+   <div style="margin:4px 0 4px 12px;padding:8px;border-bottom:1px solid #ddd;">
+      <a href="${x.file.url}" target="_blank" style="font-weight:bold;color:#2563eb">
         📎 ${fNameEsc}
       </a>
    </div>
    `;
+   });
  });
 
  html += `</div>`;
@@ -7544,7 +7550,7 @@ window.debugTeamScheduleDate = async function(dateStr){
 
       rows.forEach(function(r){
         (r.files || []).forEach(function(f){
-          mergedFiles.push({rowId:r.id, file:f});
+          mergedFiles.push({rowId:r.id, file:f, date:(String(r.workDateText||r.inspectionDateText||'').slice(0,10)) || (function(){try{var d=rbcDtOf(r);var p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}catch(e){return '';}})()});
         });
       });
 
