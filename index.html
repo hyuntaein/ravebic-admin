@@ -1641,8 +1641,8 @@ function drawPerfSummaryChart(){
     return;
   }
 
-  // 막대 라벨(파랑)과 꺾은선 라벨(빨강)이 서로 겹치지 않도록 위쪽 여백을 넉넉히 확보
-  const padding={top:40,right:20,bottom:46,left:46};
+  // 건수(파랑) 라벨은 이름 위쪽에, 시간당 건수(빨강) 라벨은 꺾은선 점 위에 각각 배치해 서로 겹치지 않게 함
+  const padding={top:30,right:20,bottom:60,left:46};
   const chartW=Math.max(60,cssWidth-padding.left-padding.right);
   const chartH=cssHeight-padding.top-padding.bottom;
   const n=list.length;
@@ -1670,7 +1670,8 @@ function drawPerfSummaryChart(){
   ctx.stroke();
 
   const points=[];
-  const barLabelY=[];
+  const countY=padding.top+chartH+14; // 건수(파랑) 라벨: 이름 라벨보다 위쪽에 표시
+  const nameY=countY+16; // 이름 라벨: 건수 라벨 아래
   list.forEach((d,i)=>{
     const x=padding.left+barSlot*i+(barSlot-barWidth)/2;
     const h=(d.sumCount/maxCount)*chartH;
@@ -1680,11 +1681,10 @@ function drawPerfSummaryChart(){
     ctx.fillStyle='#334155';
     ctx.font='11px Arial';
     ctx.textAlign='center';
-    ctx.fillText(d.leader,padding.left+barSlot*i+barSlot/2,padding.top+chartH+16);
+    ctx.fillText(d.leader,padding.left+barSlot*i+barSlot/2,nameY);
     const lx=padding.left+barSlot*i+barSlot/2;
     const ly=padding.top+chartH-(d.perHour/maxPerHour)*chartH;
     points.push([lx,ly]);
-    barLabelY.push(Math.max(padding.top+10, y-6));
   });
 
   ctx.strokeStyle='#ef4444';
@@ -1693,7 +1693,6 @@ function drawPerfSummaryChart(){
   points.forEach((p,i)=>{ if(i===0) ctx.moveTo(p[0],p[1]); else ctx.lineTo(p[0],p[1]); });
   ctx.stroke();
 
-  // 라벨 먼저 위치를 계산(겹치면 빨간 라벨을 위로 밀어냄)한 뒤, 배경 박스와 함께 그려서 겹침을 없앰
   points.forEach((p,i)=>{
     ctx.fillStyle='#ef4444';
     ctx.beginPath();
@@ -1702,13 +1701,9 @@ function drawPerfSummaryChart(){
   });
   list.forEach((d,i)=>{
     const p=points[i];
-    let pointLabelY=p[1]-10;
-    if(Math.abs(pointLabelY-barLabelY[i])<14){
-      pointLabelY = barLabelY[i] < p[1] ? pointLabelY-16 : pointLabelY+16;
-    }
-    pointLabelY=Math.max(12,pointLabelY);
-    labelBg(String(d.sumCount), p[0], barLabelY[i], '#0b3b77');
-    labelBg(String(d.perHour), p[0], pointLabelY, '#991b1b');
+    const pointLabelY=Math.max(12,p[1]-10);
+    labelBg(String(d.perHour), p[0], pointLabelY, '#991b1b'); // 시간당 건수(빨강): 꺾은선 점 위에 그대로 표시
+    labelBg(String(d.sumCount), p[0], countY, '#0b3b77'); // 건수(파랑): 이름 라벨 위쪽에 표시
   });
 
   ctx.font='12px Arial';
