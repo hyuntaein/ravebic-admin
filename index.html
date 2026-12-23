@@ -1573,6 +1573,7 @@ function sortPerfBy(key){
   else{ perfSortKey=key; perfSortDir = key==='leader' ? 1 : -1; }
   sortPerfList();
   renderPerfSummaryTable();
+  drawPerfSummaryChart();
 }
 
 function refreshPerfSummary(){
